@@ -1,0 +1,38 @@
+
+[
+    {
+        "id": 1,
+        "category": "mathematics",
+        "question": "What is 10 + 20?",
+        "expected_answer": "30",
+        "keywords": ["30"]
+    },
+    {
+        "id": 2,
+        "category": "programming",
+        "question": "What is Python?",
+        "expected_answer": "Python is a programming language.",
+        "keywords": ["programming language"]
+    },
+    {
+        "id": 3,
+        "category": "general_knowledge",
+        "question": "What is the capital of India?",
+        "expected_answer": "New Delhi",
+        "keywords": ["New Delhi"]
+    },
+    {
+        "id": 4,
+        "category": "science",
+        "question": "Which planet is known as the Red Planet?",
+        "expected_answer": "Mars",
+        "keywords": ["Mars"]
+    },
+    {
+        "id": 5,
+        "category": "technology",
+        "question": "What does CPU stand for?",
+        "expected_answer": "Central Processing Unit",
+        "keywords": ["Central Processing Unit"]
+    }
+]

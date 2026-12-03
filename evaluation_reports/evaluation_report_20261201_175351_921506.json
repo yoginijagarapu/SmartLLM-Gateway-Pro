@@ -1,0 +1,95 @@
+{
+    "provider": "groq",
+    "total_cases": 5,
+    "passed_cases": 4,
+    "failed_cases": 1,
+    "average_score": 80.0,
+    "average_latency_seconds": 1.0002,
+    "category_summary": {
+        "mathematics": {
+            "total_cases": 1,
+            "average_score": 100.0
+        },
+        "programming": {
+            "total_cases": 1,
+            "average_score": 100.0
+        },
+        "general_knowledge": {
+            "total_cases": 1,
+            "average_score": 0.0
+        },
+        "science": {
+            "total_cases": 1,
+            "average_score": 100.0
+        },
+        "technology": {
+            "total_cases": 1,
+            "average_score": 100.0
+        }
+    },
+    "results": [
+        {
+            "test_id": 1,
+            "category": "mathematics",
+            "question": "What is 10 + 20?",
+            "expected_answer": "30",
+            "actual_answer": "10 + 20 = 30.",
+            "score": 100.0,
+            "passed": true,
+            "matched_keywords": [
+                "30"
+            ],
+            "latency_seconds": 1.406
+        },
+        {
+            "test_id": 2,
+            "category": "programming",
+            "question": "What is Python?",
+            "expected_answer": "Python is a programming language.",
+            "actual_answer": "**Python** is a high‑level, interpreted programming language known for its readability, simplicity, and versatility. Created by Guido van Rossum and first released in 1991, Python emphasizes clear, human‑friendly syntax (e.g., using indentation to define code blocks) which makes it an excellent choice for beginners while still being powerful enough for experts.\n\n### Key Characteristics\n\n| Feature | Why It Matters |\n|---------|----------------|\n| **Readability** | Code looks like plain English, reducing the learning curve and easing maintenance. |\n| **Interpreted** | No separate compile step; you can run scripts directly, which speeds up development and testing. |\n| **Dynamic Typing** | Variables don’t need explicit type declarations, allowing rapid prototyping. |\n| **Rich Standard Library** | Batteries‑included modules for file I/O, networking, web services, data serialization, testing, and more. |\n| **Extensive Ecosystem** | Thousands of third‑party packages (via **pip**) for scientific computing, web development, machine learning, automation, etc. |\n| **Cross‑Platform** | Write once, run on Windows, macOS, Linux, and many embedded systems. |\n| **Community‑Driven** | A large, active community contributes to documentation, tutorials, and open‑source projects. |\n\n### Common Use Cases\n\n- **Web Development** – Frameworks like Django, Flask, FastAPI.\n- **Data Science & Machine Learning** – Libraries such as NumPy, pandas, scikit‑learn, TensorFlow, PyTorch.\n- **Automation & Scripting** – System administration, file manipulation, testing, CI/CD pipelines.\n- **Scientific Computing** – Simulations, numerical analysis, bioinformatics.\n- **Desktop & GUI Apps** – Toolkits like Tkinter, PyQt, Kivy.\n- **Embedded & IoT** – MicroPython, CircuitPython for microcontrollers.\n- **Game Development** – Engines like Pygame, Godot (via GDScript‑like Python syntax).\n\n### Example: “Hello, World!”\n\n```python\nprint(\"Hello, World!\")\n```\n\nEven this one‑line program demonstrates Python’s straightforward syntax.\n\n### Getting Started\n\n1",
+            "score": 100.0,
+            "passed": true,
+            "matched_keywords": [
+                "programming language"
+            ],
+            "latency_seconds": 1.743
+        },
+        {
+            "test_id": 3,
+            "category": "general_knowledge",
+            "question": "What is the capital of India?",
+            "expected_answer": "New Delhi",
+            "actual_answer": "The capital of India is **New Delhi**.",
+            "score": 0.0,
+            "passed": false,
+            "matched_keywords": [],
+            "latency_seconds": 0.4109
+        },
+        {
+            "test_id": 4,
+            "category": "science",
+            "question": "Which planet is known as the Red Planet?",
+            "expected_answer": "Mars",
+            "actual_answer": "The planet known as the **Red Planet** is **Mars**. Its reddish appearance is due to iron oxide (rust) on its surface.",
+            "score": 100.0,
+            "passed": true,
+            "matched_keywords": [
+                "Mars"
+            ],
+            "latency_seconds": 0.7684
+        },
+        {
+            "test_id": 5,
+            "category": "technology",
+            "question": "What does CPU stand for?",
+            "expected_answer": "Central Processing Unit",
+            "actual_answer": "CPU stands for **Central Processing Unit**. It’s the primary component of a computer that performs most of the processing—executing instructions, performing calculations, and managing data flow between other hardware components. In essence, it’s often referred to as the “brain” of the computer.",
+            "score": 100.0,
+            "passed": true,
+            "matched_keywords": [
+                "Central Processing Unit"
+            ],
+            "latency_seconds": 0.6726
+        }
+    ]
+}
