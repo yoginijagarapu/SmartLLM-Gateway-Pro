@@ -2,6 +2,7 @@
 from app.core.provider_manager import provider_manager
 from app.monitoring.database import get_provider_routing_metrics
 from app.monitoring.cost_calculator import CostCalculator
+from app.monitoring.provider_health import provider_health_monitor
 
 from app.routing.scoring import provider_scorer
 from app.routing.load_balancer import load_balancer
@@ -11,9 +12,9 @@ from app.routing.task_preferences import get_task_fit_score
 
 class IntelligentRouter:
     """
-    Selects LLM providers using request classification,
-    performance scoring, task-aware suitability,
-    cost estimation and weighted load balancing.
+    Selects LLM providers using health checks, request classification,
+    performance scoring, task-aware suitability, cost estimation
+    and weighted load balancing.
     """
 
     def __init__(self):
@@ -39,20 +40,52 @@ class IntelligentRouter:
         # Automatic routing.
         elif routing_mode == "auto":
 
-            # Classify the incoming request.
             request_type = request_classifier.classify(
                 messages or []
             )
 
             print(f"Request category: {request_type}")
 
-            available_providers = (
+            configured_providers = (
                 self.provider_manager.providers
             )
 
-            if not available_providers:
+            if not configured_providers:
                 raise ValueError(
                     "No LLM providers are configured."
+                )
+
+            # Check provider health before scoring.
+            available_providers = {}
+
+            for provider_name, provider in configured_providers.items():
+
+                health = provider_health_monitor.get_status(
+                    provider_name
+                )
+
+                print(
+                    f"{provider_name} health: "
+                    f"{health['status']} "
+                    f"({health['circuit_state']})"
+                )
+
+                # Exclude providers whose circuit is OPEN.
+                if health["status"] == "unhealthy":
+                    print(
+                        f"Skipping unhealthy provider: "
+                        f"{provider_name}"
+                    )
+                    continue
+
+                # Healthy, recovering and unknown providers
+                # remain eligible for automatic routing.
+                available_providers[provider_name] = provider
+
+            if not available_providers:
+                raise ValueError(
+                    "No healthy or recovering providers "
+                    "are available for automatic routing."
                 )
 
             # Retrieve historical provider metrics.
@@ -71,7 +104,6 @@ class IntelligentRouter:
                     provider_name
                 )
 
-                # Determine the model used by this provider.
                 selected_model = (
                     provider.model
                     if request_model == "default"
@@ -138,8 +170,8 @@ class IntelligentRouter:
 
             if not provider_scores:
                 raise ValueError(
-                    "No configured providers have successful "
-                    "performance history."
+                    "No eligible providers have a positive "
+                    "routing score."
                 )
 
             # Select provider using weighted round-robin.

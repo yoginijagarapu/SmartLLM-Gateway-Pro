@@ -6,8 +6,24 @@ class ProviderHealthMonitor:
 
     def __init__(self):
         self.provider_status = {}
+        self.circuit_breakers = {}
+
+    def register_provider(self, provider_name: str, circuit_breaker):
+        """
+        Register a provider and its circuit breaker.
+        """
+
+        self.circuit_breakers[provider_name] = circuit_breaker
+
+        return self.update_status(
+            provider_name,
+            circuit_breaker
+        )
 
     def update_status(self, provider_name: str, circuit_breaker):
+        """
+        Update health information using the current breaker state.
+        """
 
         state = circuit_breaker.state
 
@@ -30,6 +46,21 @@ class ProviderHealthMonitor:
         return self.provider_status[provider_name]
 
     def get_status(self, provider_name: str):
+        """
+        Refresh and return one provider's health status.
+        """
+
+        circuit_breaker = self.circuit_breakers.get(
+            provider_name
+        )
+
+        if circuit_breaker is not None:
+            circuit_breaker.refresh_state()
+
+            return self.update_status(
+                provider_name,
+                circuit_breaker
+            )
 
         return self.provider_status.get(
             provider_name,
@@ -42,6 +73,12 @@ class ProviderHealthMonitor:
         )
 
     def get_all_statuses(self):
+        """
+        Refresh and return the health status of all registered providers.
+        """
+
+        for provider_name in self.circuit_breakers:
+            self.get_status(provider_name)
 
         return self.provider_status
 

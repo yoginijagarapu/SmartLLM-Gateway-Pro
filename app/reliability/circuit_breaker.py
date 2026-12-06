@@ -23,21 +23,32 @@ class CircuitBreaker:
         self.state = "CLOSED"
         self.opened_at = None
 
-    async def call(self, operation):
+    def refresh_state(self):
+        """
+        Move an OPEN circuit to HALF_OPEN when its
+        recovery timeout has expired.
+        """
 
-        # Check whether the circuit is open.
-        if self.state == "OPEN":
+        if self.state == "OPEN" and self.opened_at is not None:
 
             elapsed_time = time.monotonic() - self.opened_at
 
-            if elapsed_time < self.recovery_timeout:
-                raise CircuitBreakerOpenError(
-                    "Circuit breaker is OPEN. "
-                    "Provider temporarily unavailable."
-                )
+            if elapsed_time >= self.recovery_timeout:
+                self.state = "HALF_OPEN"
 
-            # Allow a trial request after recovery timeout.
-            self.state = "HALF_OPEN"
+        return self.state
+
+    async def call(self, operation):
+
+        # Refresh the state before checking availability.
+        self.refresh_state()
+
+        # Reject requests while the circuit is still open.
+        if self.state == "OPEN":
+            raise CircuitBreakerOpenError(
+                "Circuit breaker is OPEN. "
+                "Provider temporarily unavailable."
+            )
 
         try:
 

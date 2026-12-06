@@ -31,6 +31,20 @@ circuit_breakers = {
     for name in provider_manager.providers
 }
 
+circuit_breakers = {
+    name: CircuitBreaker(
+        failure_threshold=3,
+        recovery_timeout=30
+    )
+    for name in provider_manager.providers
+}
+
+# Register all configured providers with the health monitor.
+for name, breaker in circuit_breakers.items():
+    provider_health_monitor.register_provider(
+        name,
+        breaker
+    )
 
 async def process_chat(request: ChatRequest) -> ChatResponse:
 
