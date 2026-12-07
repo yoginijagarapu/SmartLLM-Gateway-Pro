@@ -1,0 +1,324 @@
+
+#root {
+  min-height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #0b1120;
+  color: #e5e7eb;
+  font-family: Inter, Arial, sans-serif;
+}
+
+.dashboard {
+  max-width: 1400px;
+  margin: auto;
+  padding: 32px;
+}
+
+.topbar,
+.brand,
+.welcome,
+.panel-heading,
+.provider-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.topbar {
+  padding-bottom: 25px;
+  border-bottom: 1px solid #263247;
+}
+
+.brand {
+  justify-content: flex-start;
+  gap: 14px;
+}
+
+.brand-icon,
+.stat-icon {
+  display: grid;
+  place-items: center;
+  background: #172c4c;
+  color: #60a5fa;
+  border-radius: 12px;
+  width: 48px;
+  height: 48px;
+}
+
+.brand h1 {
+  font-size: 19px;
+  margin: 0;
+}
+
+.brand p,
+.welcome p,
+.stat-card p,
+.provider-row p,
+.muted {
+  color: #94a3b8;
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+
+.refresh-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid #334155;
+  border-radius: 9px;
+  background: #172033;
+  color: #e5e7eb;
+  cursor: pointer;
+}
+
+.refresh-button:hover {
+  background: #26364f;
+}
+
+.welcome {
+  margin: 35px 0 25px;
+}
+
+.welcome h2 {
+  font-size: 27px;
+  margin: 7px 0;
+}
+
+.eyebrow {
+  color: #60a5fa !important;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.live-status,
+.provider-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #4ade80;
+  font-size: 13px;
+  background: #123326;
+  padding: 9px 13px;
+  border-radius: 20px;
+}
+
+.status-dot {
+  height: 8px;
+  width: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.stat-card,
+.panel {
+  background: #111c2e;
+  border: 1px solid #26364d;
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.stat-card p {
+  margin-top: 18px;
+}
+
+.stat-card h3 {
+  font-size: 27px;
+  margin: 8px 0 0;
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.panel-heading {
+  margin-bottom: 20px;
+}
+
+.panel-heading h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.panel-heading svg {
+  color: #60a5fa;
+}
+
+.provider-row {
+  padding: 16px 0;
+  border-top: 1px solid #26364d;
+}
+
+.provider-row strong {
+  font-size: 14px;
+}
+
+.provider-status {
+  text-transform: capitalize;
+}
+
+.provider-status.unhealthy {
+  background: #451b25;
+  color: #f87171;
+}
+
+.cost-value {
+  font-size: 34px;
+  font-weight: 700;
+  margin: 25px 0 8px;
+  color: #4ade80;
+}
+
+.provider-panel {
+  margin-top: 22px;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 15px;
+  border-bottom: 1px solid #26364d;
+  font-size: 14px;
+}
+
+th {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.message {
+  color: #60a5fa;
+}
+
+.error-message {
+  color: #f87171;
+}
+
+@media (max-width: 850px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 550px) {
+  .dashboard {
+    padding: 18px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .brand h1 {
+    font-size: 15px;
+  }
+}
+ 
+
+/* Day 24: Analytics dashboard styles */
+
+.analytics-panel {
+  margin-top: 22px;
+}
+
+.analytics-panel .panel-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chart-container {
+  width: 100%;
+  height: 280px;
+  margin-top: 20px;
+}
+
+.secondary-chart {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #26364d;
+}
+
+.failure-grid {
+  margin-top: 22px;
+}
+
+.request-status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.request-status.healthy {
+  background: #123326;
+  color: #4ade80;
+}
+
+.request-status.unhealthy {
+  background: #451b25;
+  color: #f87171;
+}
+
+.refresh-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 700px) {
+  .chart-container {
+    height: 230px;
+  }
+
+  .table-wrapper table {
+    min-width: 650px;
+  }
+}

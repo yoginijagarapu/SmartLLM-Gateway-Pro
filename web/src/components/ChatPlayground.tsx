@@ -1,0 +1,475 @@
+
+import { useEffect, useState } from 'react'
+import { Send, MessageSquare, Loader2, Trash2, Plus } from 'lucide-react'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import './ChatPlayground.css'
+
+type ChatMessage = {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+type Conversation = {
+  id: string
+  title: string
+  messages: ChatMessage[]
+  updatedAt: string
+}
+
+type ChatResponse = {
+  message: string
+  model: string
+  provider: string
+  request_id: string | null
+  input_tokens: number
+  output_tokens: number
+  total_tokens: number
+  estimated_cost: number
+  cache_hit: boolean
+}
+
+function ChatPlayground() {
+  const [provider, setProvider] = useState('groq')
+  const [routingMode, setRoutingMode] = useState('manual')
+  const [temperature, setTemperature] = useState(0.7)
+const [maxTokens, setMaxTokens] = useState(1000)
+  const [message, setMessage] = useState('')
+
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    const savedConversations = localStorage.getItem('smartllm_conversations')
+
+    if (savedConversations) {
+      try {
+        const parsed = JSON.parse(savedConversations) as Conversation[]
+
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed[0].messages || []
+        }
+      } catch {
+        console.error('Unable to restore conversation messages')
+      }
+    }
+
+    const savedMessages = localStorage.getItem('smartllm_chat_history')
+
+    if (!savedMessages) return []
+
+    try {
+      return JSON.parse(savedMessages) as ChatMessage[]
+    } catch {
+      return []
+    }
+  })
+
+  const [conversations, setConversations] = useState<Conversation[]>(() => {
+    const savedConversations = localStorage.getItem('smartllm_conversations')
+
+    if (savedConversations) {
+      try {
+        const parsed = JSON.parse(savedConversations) as Conversation[]
+
+        if (Array.isArray(parsed)) {
+          return parsed
+        }
+      } catch {
+        console.error('Unable to load saved conversations')
+      }
+    }
+
+    if (messages.length === 0) return []
+
+    const firstUserMessage = messages.find(
+      (item) => item.role === 'user'
+    )
+
+    return [
+      {
+        id: crypto.randomUUID(),
+        title: firstUserMessage?.content.slice(0, 40) || 'New Chat',
+        messages,
+        updatedAt: new Date().toISOString(),
+      },
+    ]
+  })
+
+  const [activeConversationId, setActiveConversationId] = useState<string | null>(
+    () => conversations[0]?.id ?? null
+  )
+
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [lastResponse, setLastResponse] = useState<ChatResponse | null>(null)
+
+  useEffect(() => {
+    localStorage.setItem(
+      'smartllm_conversations',
+      JSON.stringify(conversations)
+    )
+  }, [conversations])
+
+  useEffect(() => {
+    if (!activeConversationId) return
+
+    setConversations((previous) =>
+      previous.map((conversation) =>
+        conversation.id === activeConversationId
+          ? {
+              ...conversation,
+              messages,
+              title:
+                messages.find((item) => item.role === 'user')
+                  ?.content.slice(0, 40) || 'New Chat',
+              updatedAt: new Date().toISOString(),
+            }
+          : conversation
+      )
+    )
+  }, [messages, activeConversationId])
+
+  useEffect(() => {
+    localStorage.setItem(
+      'smartllm_chat_history',
+      JSON.stringify(messages)
+    )
+  }, [messages])
+
+  async function sendMessage() {
+    const userMessage = message.trim()
+
+    if (!userMessage || loading) return
+
+    const updatedMessages: ChatMessage[] = [
+      ...messages,
+      { role: 'user', content: userMessage },
+    ]
+
+    if (!activeConversationId) {
+      const newId = crypto.randomUUID()
+
+      setActiveConversationId(newId)
+
+      setConversations((previous) => [
+        ...previous,
+        {
+          id: newId,
+          title: userMessage.slice(0, 40),
+          messages: updatedMessages,
+          updatedAt: new Date().toISOString(),
+        },
+      ])
+    }
+
+    setMessages(updatedMessages)
+    setMessage('')
+    setError('')
+    setLastResponse(null)
+    setLoading(true)
+
+    try {
+      const response = await fetch('/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'default',
+          provider,
+          routing_mode: routingMode,
+          messages: updatedMessages,
+          temperature,
+          max_tokens: maxTokens,
+        }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(
+          typeof data.detail === 'string'
+            ? data.detail
+            : 'Unable to get an AI response.'
+        )
+      }
+
+      const result = data as ChatResponse
+
+      setMessages([
+        ...updatedMessages,
+        { role: 'assistant', content: result.message },
+      ])
+
+      setLastResponse(result)
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Something went wrong.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  function clearChat() {
+    setMessages([])
+    setMessage('')
+    setError('')
+    setLastResponse(null)
+  }
+
+  function startNewChat() {
+    const newId = crypto.randomUUID()
+
+    const newConversation: Conversation = {
+      id: newId,
+      title: 'New Chat',
+      messages: [],
+      updatedAt: new Date().toISOString(),
+    }
+
+    setConversations((previous) => [
+      newConversation,
+      ...previous,
+    ])
+
+    setActiveConversationId(newId)
+    setMessages([])
+    setMessage('')
+    setError('')
+    setLastResponse(null)
+  }
+
+  function switchConversation(id: string) {
+    const selectedConversation = conversations.find(
+      (conversation) => conversation.id === id
+    )
+
+    if (!selectedConversation) return
+
+    setActiveConversationId(id)
+    setMessages(selectedConversation.messages)
+    setMessage('')
+    setError('')
+    setLastResponse(null)
+  }
+
+  function deleteConversation(id: string) {
+    const remainingConversations = conversations.filter(
+      (conversation) => conversation.id !== id
+    )
+
+    setConversations(remainingConversations)
+
+    if (activeConversationId === id) {
+      if (remainingConversations.length > 0) {
+        switchConversation(remainingConversations[0].id)
+      } else {
+        setActiveConversationId(null)
+        setMessages([])
+        setMessage('')
+        setError('')
+        setLastResponse(null)
+      }
+    }
+  }
+
+  return (
+    <section className="chat-playground">
+      <div className="chat-header">
+        <div>
+          <h2>
+            <MessageSquare size={22} /> LLM Chat Playground
+          </h2>
+          <p>Test your AI gateway with different providers.</p>
+        </div>
+
+        <div className="chat-header-actions">
+          <button
+            className="chat-new-button"
+            onClick={startNewChat}
+          >
+            <Plus size={16} /> New Chat
+          </button>
+
+          <button
+            className="chat-clear-button"
+            onClick={clearChat}
+          >
+            <Trash2 size={16} /> Clear Chat
+          </button>
+        </div>
+      </div>
+
+           <div className="chat-settings">
+        <label>
+          Provider
+          <select
+            value={provider}
+            onChange={(e) => setProvider(e.target.value)}
+            disabled={loading || routingMode === 'auto'}
+          >
+            <option value="groq">Groq</option>
+            <option value="openai">OpenAI</option>
+          </select>
+        </label>
+
+        <label>
+          Routing Mode
+          <select
+            value={routingMode}
+            onChange={(e) => setRoutingMode(e.target.value)}
+            disabled={loading}
+          >
+            <option value="manual">Manual</option>
+            <option value="auto">Automatic</option>
+          </select>
+        </label>
+
+        <label>
+          Temperature: {temperature.toFixed(1)}
+          <input
+            type="range"
+            min="0"
+            max="2"
+            step="0.1"
+            value={temperature}
+            onChange={(e) => setTemperature(Number(e.target.value))}
+            disabled={loading}
+          />
+        </label>
+
+        <label>
+          Maximum Output Tokens: {maxTokens}
+          <input
+            type="range"
+            min="100"
+            max="4000"
+            step="100"
+            value={maxTokens}
+            onChange={(e) => setMaxTokens(Number(e.target.value))}
+            disabled={loading}
+          />
+        </label>
+      </div>
+
+      <div className="conversation-sidebar">
+        <h3>Conversations</h3>
+
+        {conversations.length === 0 ? (
+          <p className="no-conversations">No conversations yet</p>
+        ) : (
+          conversations.map((conversation) => (
+            <div
+              key={conversation.id}
+              className={`conversation-item ${
+                activeConversationId === conversation.id ? 'active' : ''
+              }`}
+            >
+              <button
+                className="conversation-select"
+                onClick={() => switchConversation(conversation.id)}
+              >
+                <MessageSquare size={16} />
+                <span>{conversation.title}</span>
+              </button>
+
+              <button
+                className="conversation-delete"
+                onClick={() => deleteConversation(conversation.id)}
+                title="Delete conversation"
+              >
+                <Trash2 size={15} />
+              </button>
+            </div>
+          ))
+        )}
+      </div>
+
+      <div className="chat-messages">
+        {messages.length === 0 && (
+          <div className="chat-empty">
+            <MessageSquare size={38} />
+            <h3>Start a conversation</h3>
+            <p>Send a message to test your LLM Gateway.</p>
+          </div>
+        )}
+
+        {messages.map((item, index) => (
+          <div
+            key={index}
+            className={`chat-message ${item.role}`}
+          >
+            <span>
+              {item.role === 'user' ? 'You' : 'AI Assistant'}
+            </span>
+
+            {item.role === 'assistant' ? (
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+  {item.content}
+</ReactMarkdown>
+            ) : (
+              <p>{item.content}</p>
+            )}
+          </div>
+        ))}
+
+        {loading && (
+          <div className="chat-loading">
+            <Loader2 size={18} className="spinning" />
+            Waiting for AI response...
+          </div>
+        )}
+      </div>
+
+      {error && (
+        <div className="chat-error">
+          {error}
+        </div>
+      )}
+
+      {lastResponse && (
+        <div className="chat-metadata">
+          <h3>Request Details</h3>
+
+          <div className="chat-metadata-grid">
+            <p>Provider: <strong>{lastResponse.provider}</strong></p>
+            <p>Model: <strong>{lastResponse.model}</strong></p>
+            <p>Input Tokens: <strong>{lastResponse.input_tokens}</strong></p>
+            <p>Output Tokens: <strong>{lastResponse.output_tokens}</strong></p>
+            <p>Total Tokens: <strong>{lastResponse.total_tokens}</strong></p>
+            <p>
+              Estimated Cost:{' '}
+              <strong>${lastResponse.estimated_cost.toFixed(7)}</strong>
+            </p>
+            <p>Cache Hit: <strong>{lastResponse.cache_hit ? 'Yes' : 'No'}</strong></p>
+          </div>
+        </div>
+      )}
+
+      <form
+        className="chat-input-area"
+        onSubmit={(e) => {
+          e.preventDefault()
+          void sendMessage()
+        }}
+      >
+        <textarea
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder="Type your message here..."
+          rows={3}
+          disabled={loading}
+        />
+
+        <button
+          type="submit"
+          disabled={loading || !message.trim()}
+        >
+          {loading ? <Loader2 size={18} /> : <Send size={18} />}
+          {loading ? 'Sending...' : 'Send'}
+        </button>
+      </form>
+    </section>
+  )
+}
+
+export default ChatPlayground
