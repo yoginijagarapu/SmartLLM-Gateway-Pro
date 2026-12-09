@@ -11,6 +11,9 @@ import {
   TrendingUp,
   Clock,
   AlertTriangle,
+  LayoutDashboard,
+  MessageSquare,
+  Settings,
 } from 'lucide-react'
 import {
   ResponsiveContainer,
@@ -25,6 +28,12 @@ import {
 } from 'recharts'
 import './App.css'
 import ChatPlayground from './components/ChatPlayground'
+import Sidebar from './components/Sidebar'
+import ProvidersPage from './pages/ProvidersPage'
+import UsagePage from './pages/UsagePage'
+import type { UsageStatistics, UsageRecord } from './pages/UsagePage'
+import EvaluationsPage from './pages/EvaluationsPage'
+import AgentPage from './pages/AgentPage'
 
 interface DashboardData {
   dashboard: string
@@ -99,8 +108,11 @@ interface FailureStatistics {
 }
 
 function App() {
+  const [activePage, setActivePage] = useState('dashboard')
   const [dashboard, setDashboard] = useState<DashboardData | null>(null)
   const [health, setHealth] = useState<ProviderHealth | null>(null)
+  const [usageStatistics, setUsageStatistics] = useState<UsageStatistics | null>(null)
+  const [usageRecords, setUsageRecords] = useState<UsageRecord[]>([])
   const [trends, setTrends] = useState<UsageTrend[]>([])
   const [recentRequests, setRecentRequests] = useState<RecentRequest[]>([])
   const [performance, setPerformance] = useState<ProviderPerformance[]>([])
@@ -116,6 +128,8 @@ function App() {
       const responses = await Promise.all([
         fetch('/api/dashboard/statistics'),
         fetch('/api/health/providers'),
+        fetch('/api/v1/usage/statistics'),
+        fetch('/api/v1/usage/history?limit=100'),
         fetch('/api/dashboard/usage-trends'),
         fetch('/api/dashboard/recent-requests'),
         fetch('/api/dashboard/provider-performance'),
@@ -129,6 +143,8 @@ function App() {
       const [
         statsData,
         healthData,
+        usageStatsData,
+        usageRecordsData,
         trendsData,
         recentData,
         performanceData,
@@ -137,6 +153,8 @@ function App() {
 
       setDashboard(statsData)
       setHealth(healthData)
+      setUsageStatistics(usageStatsData)
+      setUsageRecords(usageRecordsData.records)
       setTrends(trendsData.trends)
       setRecentRequests(recentData.recent_requests)
       setPerformance(performanceData.providers)
@@ -159,7 +177,14 @@ function App() {
     : 0
 
   return (
+   <div className="app-layout">
+      <Sidebar
+        activePage={activePage}
+        onNavigate={setActivePage}
+      />
     <main className="dashboard">
+      {activePage === 'dashboard' && (
+          <>
       <header className="topbar">
         <div className="brand">
           <div className="brand-icon"><Cpu size={24} /></div>
@@ -377,11 +402,29 @@ function App() {
             </div>
           </section>
         </>
+      )} 
+         </>
       )}
 
-      <ChatPlayground />
+            {activePage === 'chat' && <ChatPlayground />}
+            {activePage === 'providers' && (
+              <ProvidersPage
+                health={health}
+                loading={loading}
+                />
+            )}
+            {activePage === 'usage' && (
+              <UsagePage
+                statistics={usageStatistics}
+                records={usageRecords}
+                loading={loading}
+                />
+              )}
+            
+          {activePage === 'evaluations' && <EvaluationsPage />} 
+          {activePage === 'agent' && <AgentPage />}
     </main>
-    
+  </div>  
   )
 }
 

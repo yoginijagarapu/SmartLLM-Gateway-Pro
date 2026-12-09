@@ -27,3 +27,6 @@ htmlcov/
 # Build files
 build/
 dist/
+
+# Generated evaluation reports
+evaluation_reports/
