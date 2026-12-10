@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react'
-import { Send, MessageSquare, Loader2, Trash2, Plus, Copy, Check } from 'lucide-react'
+import { Send, MessageSquare, Loader2, Trash2, Plus, Copy, Check, RefreshCw } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import './ChatPlayground.css'
@@ -270,6 +270,74 @@ function ChatPlayground() {
     setError('Unable to copy message. Please try again.')
   }
 }
+async function regenerateResponse(index: number) {
+  if (loading) return
+
+  let userMessageIndex = index - 1
+
+  while (
+    userMessageIndex >= 0 &&
+    messages[userMessageIndex].role !== 'user'
+  ) {
+    userMessageIndex--
+  }
+
+  if (userMessageIndex < 0) {
+    setError('Unable to find the question for this response.')
+    return
+  }
+
+  const promptMessages = messages.slice(0, index)
+
+  setError('')
+  setLastResponse(null)
+  setLoading(true)
+
+  try {
+    const response = await fetch('/api/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'default',
+        provider,
+        routing_mode: routingMode,
+        messages: promptMessages,
+        bypass_cache: true,
+        temperature,
+        max_tokens: maxTokens,
+      }),
+    })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+      throw new Error(
+        typeof data.detail === 'string'
+          ? data.detail
+          : 'Unable to regenerate the AI response.'
+      )
+    }
+
+    const result = data as ChatResponse
+
+    setMessages([
+      ...promptMessages,
+      {
+        role: 'assistant',
+        content: result.message,
+        timestamp: new Date().toISOString(),
+      },
+    ])
+
+    setLastResponse(result)
+  } catch (err) {
+    setError(
+      err instanceof Error ? err.message : 'Something went wrong.'
+    )
+  } finally {
+    setLoading(false)
+  }
+}
 
   function startNewChat() {
     const newId = crypto.randomUUID()
@@ -475,20 +543,30 @@ function ChatPlayground() {
     </ReactMarkdown>
 
     <div className="chat-message-actions">
-      <button
-        type="button"
-        className="chat-copy-button"
-        onClick={() => void copyMessage(item.content, index)}
-      >
-        {copiedMessageIndex === index ? (
-          <Check size={14} />
-        ) : (
-          <Copy size={14} />
-        )}
+  <button
+    type="button"
+    className="chat-copy-button"
+    onClick={() => void copyMessage(item.content, index)}
+  >
+    {copiedMessageIndex === index ? (
+      <Check size={14} />
+    ) : (
+      <Copy size={14} />
+    )}
+    {copiedMessageIndex === index ? 'Copied!' : 'Copy'}
+  </button>
 
-        {copiedMessageIndex === index ? 'Copied!' : 'Copy'}
-      </button>
-    </div>
+  <button
+    type="button"
+    className="chat-copy-button"
+    onClick={() => void regenerateResponse(index)}
+    disabled={loading}
+    title="Generate a new response"
+  >
+    <RefreshCw size={14} />
+    Regenerate
+  </button>
+</div>
   </>
 ) : (
   <p>{item.content}</p>

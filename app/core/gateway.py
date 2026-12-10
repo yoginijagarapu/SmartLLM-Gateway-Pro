@@ -1,3 +1,4 @@
+
 import time
 import uuid
 import logging
@@ -31,13 +32,6 @@ circuit_breakers = {
     for name in provider_manager.providers
 }
 
-circuit_breakers = {
-    name: CircuitBreaker(
-        failure_threshold=3,
-        recovery_timeout=30
-    )
-    for name in provider_manager.providers
-}
 
 # Register all configured providers with the health monitor.
 for name, breaker in circuit_breakers.items():
@@ -46,26 +40,32 @@ for name, breaker in circuit_breakers.items():
         breaker
     )
 
+
 async def process_chat(request: ChatRequest) -> ChatResponse:
 
     # STEP 1: Generate cache key.
     cache_key = generate_cache_key(request)
 
-    # STEP 2: Check cache.
-    cached_response = cache_manager.get(cache_key)
+    # STEP 2: Check cache unless bypass is requested.
+    if not request.bypass_cache:
+        cached_response = cache_manager.get(cache_key)
 
-    if cached_response is not None:
-        logger.info("Cache HIT: Returning stored response")
+        if cached_response is not None:
+            logger.info("Cache HIT: Returning stored response")
 
-        return cached_response.model_copy(
-            update={
-                "request_id": str(uuid.uuid4()),
-                "input_tokens": 0,
-                "output_tokens": 0,
-                "total_tokens": 0,
-                "estimated_cost": 0.0,
-                "cache_hit": True
-            }
+            return cached_response.model_copy(
+                update={
+                    "request_id": str(uuid.uuid4()),
+                    "input_tokens": 0,
+                    "output_tokens": 0,
+                    "total_tokens": 0,
+                    "estimated_cost": 0.0,
+                    "cache_hit": True
+                }
+            )
+    else:
+        logger.info(
+            "Cache bypass requested: Calling LLM provider"
         )
 
     logger.info("Cache MISS: Calling LLM provider")

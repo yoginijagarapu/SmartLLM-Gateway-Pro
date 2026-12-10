@@ -25,6 +25,10 @@ class ChatRequest(BaseModel):
     )
 
     messages: list[Message]
+    bypass_cache: bool = Field(
+    default=False,
+    description="Skip cached responses and generate a fresh response"
+    )
 
     temperature: float = Field(
         default=0.7,
