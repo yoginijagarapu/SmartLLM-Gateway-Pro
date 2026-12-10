@@ -1,6 +1,16 @@
 
 import { useEffect, useState } from 'react'
-import { Send, MessageSquare, Loader2, Trash2, Plus, Copy, Check, RefreshCw } from 'lucide-react'
+import {
+  Send,
+  MessageSquare,
+  Loader2,
+  Trash2,
+  Plus,
+  Copy,
+  Check,
+  RefreshCw,
+  Pencil,
+} from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import './ChatPlayground.css'
@@ -31,7 +41,7 @@ type ChatResponse = {
 }
 
 function ChatPlayground() {
-   const [provider, setProvider] = useState(() => {
+  const [provider, setProvider] = useState(() => {
     try {
       const saved = localStorage.getItem('smartllm_settings')
       return saved ? JSON.parse(saved).provider || 'groq' : 'groq'
@@ -70,7 +80,10 @@ function ChatPlayground() {
       return 1000
     }
   })
+
   const [message, setMessage] = useState('')
+  const [editingMessageIndex, setEditingMessageIndex] = useState<number | null>(null)
+  const [editedMessage, setEditedMessage] = useState('')
 
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     const savedConversations = localStorage.getItem('smartllm_conversations')
@@ -178,9 +191,11 @@ function ChatPlayground() {
 
     const updatedMessages: ChatMessage[] = [
       ...messages,
-      { role: 'user',
+      {
+        role: 'user',
         content: userMessage,
-        timestamp: new Date().toISOString(), },
+        timestamp: new Date().toISOString(),
+      },
     ]
 
     if (!activeConversationId) {
@@ -235,10 +250,11 @@ function ChatPlayground() {
 
       setMessages([
         ...updatedMessages,
-        { role: 'assistant',
+        {
+          role: 'assistant',
           content: result.message,
           timestamp: new Date().toISOString(),
-         },
+        },
       ])
 
       setLastResponse(result)
@@ -256,88 +272,173 @@ function ChatPlayground() {
     setMessage('')
     setError('')
     setLastResponse(null)
+    setEditingMessageIndex(null)
+    setEditedMessage('')
   }
 
   async function copyMessage(content: string, index: number) {
-  try {
-    await navigator.clipboard.writeText(content)
-    setCopiedMessageIndex(index)
+    try {
+      await navigator.clipboard.writeText(content)
+      setCopiedMessageIndex(index)
 
-    window.setTimeout(() => {
-      setCopiedMessageIndex(null)
-    }, 2000)
-  } catch {
-    setError('Unable to copy message. Please try again.')
-  }
-}
-async function regenerateResponse(index: number) {
-  if (loading) return
-
-  let userMessageIndex = index - 1
-
-  while (
-    userMessageIndex >= 0 &&
-    messages[userMessageIndex].role !== 'user'
-  ) {
-    userMessageIndex--
+      window.setTimeout(() => {
+        setCopiedMessageIndex(null)
+      }, 2000)
+    } catch {
+      setError('Unable to copy message. Please try again.')
+    }
   }
 
-  if (userMessageIndex < 0) {
-    setError('Unable to find the question for this response.')
-    return
-  }
+  async function regenerateResponse(index: number) {
+    if (loading) return
 
-  const promptMessages = messages.slice(0, index)
+    let userMessageIndex = index - 1
 
-  setError('')
-  setLastResponse(null)
-  setLoading(true)
-
-  try {
-    const response = await fetch('/api/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'default',
-        provider,
-        routing_mode: routingMode,
-        messages: promptMessages,
-        bypass_cache: true,
-        temperature,
-        max_tokens: maxTokens,
-      }),
-    })
-
-    const data = await response.json()
-
-    if (!response.ok) {
-      throw new Error(
-        typeof data.detail === 'string'
-          ? data.detail
-          : 'Unable to regenerate the AI response.'
-      )
+    while (
+      userMessageIndex >= 0 &&
+      messages[userMessageIndex].role !== 'user'
+    ) {
+      userMessageIndex--
     }
 
-    const result = data as ChatResponse
+    if (userMessageIndex < 0) {
+      setError('Unable to find the question for this response.')
+      return
+    }
 
-    setMessages([
-      ...promptMessages,
+    const promptMessages = messages.slice(0, index)
+
+    setError('')
+    setLastResponse(null)
+    setLoading(true)
+
+    try {
+      const response = await fetch('/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'default',
+          provider,
+          routing_mode: routingMode,
+          messages: promptMessages,
+          bypass_cache: true,
+          temperature,
+          max_tokens: maxTokens,
+        }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(
+          typeof data.detail === 'string'
+            ? data.detail
+            : 'Unable to regenerate the AI response.'
+        )
+      }
+
+      const result = data as ChatResponse
+
+      setMessages([
+        ...promptMessages,
+        {
+          role: 'assistant',
+          content: result.message,
+          timestamp: new Date().toISOString(),
+        },
+      ])
+
+      setLastResponse(result)
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Something went wrong.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  function startEditingMessage(index: number, content: string) {
+    setEditingMessageIndex(index)
+    setEditedMessage(content)
+    setError('')
+  }
+
+  async function saveEditedMessage(index: number) {
+    if (loading) return
+
+    const updatedContent = editedMessage.trim()
+
+    if (!updatedContent) {
+      setError('Message cannot be empty.')
+      return
+    }
+
+    const promptMessages: ChatMessage[] = [
+      ...messages.slice(0, index),
       {
-        role: 'assistant',
-        content: result.message,
+        role: 'user',
+        content: updatedContent,
         timestamp: new Date().toISOString(),
       },
-    ])
+    ]
 
-    setLastResponse(result)
-  } catch (err) {
-    setError(
-      err instanceof Error ? err.message : 'Something went wrong.'
-    )
-  } finally {
-    setLoading(false)
+    setMessages(promptMessages)
+    setEditingMessageIndex(null)
+    setEditedMessage('')
+    setLoading(true)
+    setError('')
+    setLastResponse(null)
+
+    try {
+      const response = await fetch('/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'default',
+          provider,
+          routing_mode: routingMode,
+          messages: promptMessages,
+          bypass_cache: true,
+          temperature,
+          max_tokens: maxTokens,
+        }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(
+          typeof data.detail === 'string'
+            ? data.detail
+            : 'Unable to regenerate the response after editing.'
+        )
+      }
+
+      const result = data as ChatResponse
+
+      setMessages([
+        ...promptMessages,
+        {
+          role: 'assistant',
+          content: result.message,
+          timestamp: new Date().toISOString(),
+        },
+      ])
+
+      setLastResponse(result)
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Something went wrong.'
+      )
+    } finally {
+      setLoading(false)
+    }
   }
-}
 
   function startNewChat() {
     const newId = crypto.randomUUID()
@@ -359,6 +460,8 @@ async function regenerateResponse(index: number) {
     setMessage('')
     setError('')
     setLastResponse(null)
+    setEditingMessageIndex(null)
+    setEditedMessage('')
   }
 
   function switchConversation(id: string) {
@@ -373,6 +476,8 @@ async function regenerateResponse(index: number) {
     setMessage('')
     setError('')
     setLastResponse(null)
+    setEditingMessageIndex(null)
+    setEditedMessage('')
   }
 
   function deleteConversation(id: string) {
@@ -391,6 +496,8 @@ async function regenerateResponse(index: number) {
         setMessage('')
         setError('')
         setLastResponse(null)
+        setEditingMessageIndex(null)
+        setEditedMessage('')
       }
     }
   }
@@ -422,7 +529,7 @@ async function regenerateResponse(index: number) {
         </div>
       </div>
 
-           <div className="chat-settings">
+      <div className="chat-settings">
         <label>
           Provider
           <select
@@ -521,56 +628,109 @@ async function regenerateResponse(index: number) {
             key={index}
             className={`chat-message ${item.role}`}
           >
-           <div className="chat-message-header">
-  <span>
-    {item.role === 'user' ? 'You' : 'AI Assistant'}
-  </span>
+            <div className="chat-message-header">
+              <span>
+                {item.role === 'user' ? 'You' : 'AI Assistant'}
+              </span>
 
-  <time>
-    {item.timestamp
-      ? new Date(item.timestamp).toLocaleTimeString([], {
-          hour: '2-digit',
-          minute: '2-digit',
-        })
-      : 'Earlier'}
-  </time>
-</div>
+              <time>
+                {item.timestamp
+                  ? new Date(item.timestamp).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })
+                  : 'Earlier'}
+              </time>
+            </div>
 
             {item.role === 'assistant' ? (
-  <>
-    <ReactMarkdown remarkPlugins={[remarkGfm]}>
-      {item.content}
-    </ReactMarkdown>
+              <>
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                  {item.content}
+                </ReactMarkdown>
 
-    <div className="chat-message-actions">
-  <button
-    type="button"
-    className="chat-copy-button"
-    onClick={() => void copyMessage(item.content, index)}
-  >
-    {copiedMessageIndex === index ? (
-      <Check size={14} />
-    ) : (
-      <Copy size={14} />
-    )}
-    {copiedMessageIndex === index ? 'Copied!' : 'Copy'}
-  </button>
+                <div className="chat-message-actions">
+                  <button
+                    type="button"
+                    className="chat-copy-button"
+                    onClick={() => void copyMessage(item.content, index)}
+                  >
+                    {copiedMessageIndex === index ? (
+                      <Check size={14} />
+                    ) : (
+                      <Copy size={14} />
+                    )}
+                    {copiedMessageIndex === index ? 'Copied!' : 'Copy'}
+                  </button>
 
-  <button
-    type="button"
-    className="chat-copy-button"
-    onClick={() => void regenerateResponse(index)}
-    disabled={loading}
-    title="Generate a new response"
-  >
-    <RefreshCw size={14} />
-    Regenerate
-  </button>
-</div>
-  </>
-) : (
-  <p>{item.content}</p>
-)}
+                  <button
+                    type="button"
+                    className="chat-copy-button"
+                    onClick={() => void regenerateResponse(index)}
+                    disabled={loading}
+                    title="Generate a new response"
+                  >
+                    <RefreshCw size={14} />
+                    Regenerate
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                {editingMessageIndex === index ? (
+                  <div className="chat-edit-container">
+                    <textarea
+                      value={editedMessage}
+                      onChange={(e) => setEditedMessage(e.target.value)}
+                      rows={3}
+                      disabled={loading}
+                    />
+
+                    <div className="chat-message-actions">
+                      <button
+                        type="button"
+                        className="chat-copy-button"
+                        onClick={() => void saveEditedMessage(index)}
+                        disabled={loading || !editedMessage.trim()}
+                      >
+                        <RefreshCw size={14} />
+                        Save & Regenerate
+                      </button>
+
+                      <button
+                        type="button"
+                        className="chat-copy-button"
+                        onClick={() => {
+                          setEditingMessageIndex(null)
+                          setEditedMessage('')
+                          setError('')
+                        }}
+                        disabled={loading}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <p>{item.content}</p>
+
+                    <div className="chat-message-actions">
+                      <button
+                        type="button"
+                        className="chat-copy-button"
+                        onClick={() => startEditingMessage(index, item.content)}
+                        disabled={loading}
+                        title="Edit your message"
+                      >
+                        <Pencil size={14} />
+                        Edit
+                      </button>
+                    </div>
+                  </>
+                )}
+              </>
+            )}
           </div>
         ))}
 
