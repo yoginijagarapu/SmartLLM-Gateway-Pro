@@ -34,6 +34,7 @@ import UsagePage from './pages/UsagePage'
 import type { UsageStatistics, UsageRecord } from './pages/UsagePage'
 import EvaluationsPage from './pages/EvaluationsPage'
 import AgentPage from './pages/AgentPage'
+import SettingsPage from './pages/SettingsPage'
 
 interface DashboardData {
   dashboard: string
@@ -423,6 +424,9 @@ function App() {
             
           {activePage === 'evaluations' && <EvaluationsPage />} 
           {activePage === 'agent' && <AgentPage />}
+          {activePage === 'settings' && (
+            <SettingsPage health={health} loading={loading} />
+          )}
     </main>
   </div>  
   )

@@ -30,10 +30,45 @@ type ChatResponse = {
 }
 
 function ChatPlayground() {
-  const [provider, setProvider] = useState('groq')
-  const [routingMode, setRoutingMode] = useState('manual')
-  const [temperature, setTemperature] = useState(0.7)
-const [maxTokens, setMaxTokens] = useState(1000)
+   const [provider, setProvider] = useState(() => {
+    try {
+      const saved = localStorage.getItem('smartllm_settings')
+      return saved ? JSON.parse(saved).provider || 'groq' : 'groq'
+    } catch {
+      return 'groq'
+    }
+  })
+
+  const [routingMode, setRoutingMode] = useState(() => {
+    try {
+      const saved = localStorage.getItem('smartllm_settings')
+      return saved ? JSON.parse(saved).routingMode || 'manual' : 'manual'
+    } catch {
+      return 'manual'
+    }
+  })
+
+  const [temperature, setTemperature] = useState(() => {
+    try {
+      const saved = localStorage.getItem('smartllm_settings')
+      return saved && typeof JSON.parse(saved).temperature === 'number'
+        ? JSON.parse(saved).temperature
+        : 0.7
+    } catch {
+      return 0.7
+    }
+  })
+
+  const [maxTokens, setMaxTokens] = useState(() => {
+    try {
+      const saved = localStorage.getItem('smartllm_settings')
+      return saved && typeof JSON.parse(saved).maxTokens === 'number'
+        ? JSON.parse(saved).maxTokens
+        : 1000
+    } catch {
+      return 1000
+    }
+  })
   const [message, setMessage] = useState('')
 
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
