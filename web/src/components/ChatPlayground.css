@@ -344,3 +344,24 @@
   border-top: 1px solid #475569;
   margin: 18px 0;
 }
+
+/* Day 38: Chat message timestamps */
+
+.chat-message-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.chat-message-header span {
+  margin-bottom: 0;
+  font-weight: 700;
+}
+
+.chat-message-header time {
+  font-size: 11px;
+  opacity: 0.7;
+  white-space: nowrap;
+}

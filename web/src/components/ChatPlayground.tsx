@@ -8,6 +8,7 @@ import './ChatPlayground.css'
 type ChatMessage = {
   role: 'user' | 'assistant'
   content: string
+  timestamp?: string
 }
 
 type Conversation = {
@@ -176,7 +177,9 @@ function ChatPlayground() {
 
     const updatedMessages: ChatMessage[] = [
       ...messages,
-      { role: 'user', content: userMessage },
+      { role: 'user',
+        content: userMessage,
+        timestamp: new Date().toISOString(), },
     ]
 
     if (!activeConversationId) {
@@ -231,7 +234,10 @@ function ChatPlayground() {
 
       setMessages([
         ...updatedMessages,
-        { role: 'assistant', content: result.message },
+        { role: 'assistant',
+          content: result.message,
+          timestamp: new Date().toISOString(),
+         },
       ])
 
       setLastResponse(result)
@@ -433,9 +439,20 @@ function ChatPlayground() {
             key={index}
             className={`chat-message ${item.role}`}
           >
-            <span>
-              {item.role === 'user' ? 'You' : 'AI Assistant'}
-            </span>
+           <div className="chat-message-header">
+  <span>
+    {item.role === 'user' ? 'You' : 'AI Assistant'}
+  </span>
+
+  <time>
+    {item.timestamp
+      ? new Date(item.timestamp).toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      : 'Earlier'}
+  </time>
+</div>
 
             {item.role === 'assistant' ? (
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
