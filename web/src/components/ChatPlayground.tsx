@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react'
-import { Send, MessageSquare, Loader2, Trash2, Plus } from 'lucide-react'
+import { Send, MessageSquare, Loader2, Trash2, Plus, Copy, Check } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import './ChatPlayground.css'
@@ -135,6 +135,7 @@ function ChatPlayground() {
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [copiedMessageIndex, setCopiedMessageIndex] = useState<number | null>(null)
   const [lastResponse, setLastResponse] = useState<ChatResponse | null>(null)
 
   useEffect(() => {
@@ -256,6 +257,19 @@ function ChatPlayground() {
     setError('')
     setLastResponse(null)
   }
+
+  async function copyMessage(content: string, index: number) {
+  try {
+    await navigator.clipboard.writeText(content)
+    setCopiedMessageIndex(index)
+
+    window.setTimeout(() => {
+      setCopiedMessageIndex(null)
+    }, 2000)
+  } catch {
+    setError('Unable to copy message. Please try again.')
+  }
+}
 
   function startNewChat() {
     const newId = crypto.randomUUID()
@@ -455,12 +469,30 @@ function ChatPlayground() {
 </div>
 
             {item.role === 'assistant' ? (
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
-  {item.content}
-</ReactMarkdown>
-            ) : (
-              <p>{item.content}</p>
-            )}
+  <>
+    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+      {item.content}
+    </ReactMarkdown>
+
+    <div className="chat-message-actions">
+      <button
+        type="button"
+        className="chat-copy-button"
+        onClick={() => void copyMessage(item.content, index)}
+      >
+        {copiedMessageIndex === index ? (
+          <Check size={14} />
+        ) : (
+          <Copy size={14} />
+        )}
+
+        {copiedMessageIndex === index ? 'Copied!' : 'Copy'}
+      </button>
+    </div>
+  </>
+) : (
+  <p>{item.content}</p>
+)}
           </div>
         ))}
 
