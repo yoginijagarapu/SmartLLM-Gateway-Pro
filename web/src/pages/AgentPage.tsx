@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import ReactMarkdown from 'react-markdown'
 import {
   Bot,
   Calculator,
@@ -22,6 +23,7 @@ interface Message {
   id: number
   role: 'user' | 'agent'
   content: string
+  timestamp: string
   success?: boolean
 }
 
@@ -42,6 +44,10 @@ function AgentPage() {
         id: Date.now(),
         role: 'user',
         content: userMessage,
+        timestamp: new Date().toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
       },
     ])
 
@@ -76,6 +82,10 @@ function AgentPage() {
           id: Date.now() + 1,
           role: 'agent',
           content: result.response,
+          timestamp: new Date().toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
           success: result.success,
         },
       ])
@@ -218,10 +228,24 @@ function AgentPage() {
                 </div>
 
                 <div className="agent-message-content">
-                  <strong>
-                    {item.role === 'user' ? 'You' : 'AI Agent'}
-                  </strong>
-                  <p>{item.content}</p>
+                  <div className="agent-message-meta">
+                    <strong>
+                      {item.role === 'user' ? 'You' : 'AI Agent'}
+                    </strong>
+                    <span className="agent-message-time">
+                      {item.timestamp}
+                    </span>
+                  </div>
+
+                  {item.role === 'agent' ? (
+                    <div className="agent-markdown-content">
+                      <ReactMarkdown>
+                        {item.content}
+                      </ReactMarkdown>
+                    </div>
+                  ) : (
+                    <p>{item.content}</p>
+                  )}
 
                   {item.role === 'agent' && item.success && (
                     <span className="agent-success-label">

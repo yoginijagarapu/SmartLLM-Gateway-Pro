@@ -1172,3 +1172,73 @@ th {
     padding: 15px;
   }
 }
+
+
+/* AI Agent Markdown and Timestamp Styling */
+
+.agent-message-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.agent-message-time {
+  color: #9ca3af;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.agent-markdown-content {
+  margin-top: 8px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.agent-markdown-content p {
+  margin: 8px 0;
+}
+
+.agent-markdown-content h1,
+.agent-markdown-content h2,
+.agent-markdown-content h3 {
+  margin: 14px 0 8px;
+  color: #e5e7eb;
+}
+
+.agent-markdown-content ul,
+.agent-markdown-content ol {
+  padding-left: 22px;
+  margin: 8px 0;
+}
+
+.agent-markdown-content li {
+  margin: 5px 0;
+}
+
+.agent-markdown-content pre {
+  padding: 14px;
+  overflow-x: auto;
+  background: #101521;
+  border: 1px solid #374151;
+  border-radius: 8px;
+}
+
+.agent-markdown-content code {
+  font-family: Consolas, monospace;
+  font-size: 13px;
+}
+
+.agent-markdown-content :not(pre) > code {
+  padding: 2px 5px;
+  background: #30364a;
+  border-radius: 4px;
+}
+
+.agent-markdown-content blockquote {
+  margin: 10px 0;
+  padding: 8px 14px;
+  border-left: 3px solid #8b5cf6;
+  color: #c4b5fd;
+  background: #25213b;
+}
