@@ -179,15 +179,19 @@
 }
 
 .chat-input-area textarea {
-  flex: 1;
-  resize: vertical;
-  min-width: 0;
-  padding: 14px;
-  color: #f1f5f9;
-  background: #0b1424;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  font: inherit;
+    flex: 1;
+    field-sizing: content;
+    min-width: 0;
+    min-height: 75px;
+    max-height: 200px;
+    overflow-y: auto;
+    resize: none;
+    padding: 14px;
+    color: #f1f5f9;
+    background: #0b1424;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    font: inherit;
 }
 
 .chat-input-area button {
