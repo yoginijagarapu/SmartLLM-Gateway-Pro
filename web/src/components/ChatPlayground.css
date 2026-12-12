@@ -573,3 +573,11 @@
 .chat-input-area .chat-clear-input-button:hover:not(:disabled) {
     background: #334155;
 }
+
+.chat-character-count {
+    color: #94a3b8;
+    font-size: 12px;
+    text-align: right;
+    margin-top: -6px;
+    margin-bottom: 4px;
+}

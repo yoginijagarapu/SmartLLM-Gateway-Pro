@@ -944,6 +944,10 @@ function ChatPlayground() {
         rows={3}
         disabled={loading}
       />
+
+      <span className="chat-character-count">
+        {message.length} characters
+      </span>
         {message.trim() && (
           <button
             type="button"
