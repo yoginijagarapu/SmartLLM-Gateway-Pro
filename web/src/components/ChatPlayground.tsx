@@ -932,8 +932,9 @@ function ChatPlayground() {
         }}
       >
       <textarea
-         value={message}
-         onChange={(e) => setMessage(e.target.value)}
+        value={message}
+        onChange={(e) => setMessage(e.target.value.slice(0, 4000))}
+        maxLength={4000}
          onKeyDown={(e) => {
           if (e.ctrlKey && e.key === 'Enter') {
             e.preventDefault()
@@ -946,7 +947,7 @@ function ChatPlayground() {
       />
 
       <span className="chat-character-count">
-        {message.length} characters
+        {4000 - message.length} characters remaining
       </span>
         {message.trim() && (
           <button
