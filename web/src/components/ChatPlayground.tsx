@@ -10,6 +10,7 @@ import {
   Check,
   RefreshCw,
   Pencil,
+  Download,
 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -512,6 +513,50 @@ function ChatPlayground() {
     setRenamedConversationTitle('')
   }
 
+  function exportConversation() {
+    const activeConversation = conversations.find(
+      (conversation) => conversation.id === activeConversationId
+    )
+
+    if (!activeConversation || messages.length === 0) return
+
+    const exportContent = [
+      `Conversation: ${activeConversation.title}`,
+      `Exported: ${new Date().toLocaleString()}`,
+      '='.repeat(50),
+      '',
+      ...messages.flatMap((chatMessage) => [
+        `${chatMessage.role.toUpperCase()}${
+          chatMessage.timestamp
+            ? ` (${new Date(chatMessage.timestamp).toLocaleString()})`
+            : ''
+        }`,
+        chatMessage.content,
+        '',
+      ]),
+    ].join('\n')
+
+    const blob = new Blob([exportContent], {
+      type: 'text/plain;charset=utf-8',
+    })
+
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+
+    const safeTitle =
+      activeConversation.title.replace(/[^a-z0-9-_]+/gi, '_') ||
+      'conversation'
+
+    link.href = url
+    link.download = `${safeTitle}.txt`
+
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    URL.revokeObjectURL(url)
+  }
+
   function deleteConversation(id: string) {
     const remainingConversations = conversations.filter(
       (conversation) => conversation.id !== id
@@ -560,11 +605,13 @@ function ChatPlayground() {
         </div>
 
         <div className="chat-header-actions">
-          <button
-            className="chat-new-button"
-            onClick={startNewChat}
+                   <button
+            className="chat-export-button"
+            onClick={exportConversation}
+            disabled={!activeConversationId || messages.length === 0}
+            title="Download this conversation as a text file"
           >
-            <Plus size={16} /> New Chat
+            <Download size={16} /> Export Chat
           </button>
 
           <button
