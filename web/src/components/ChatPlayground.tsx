@@ -558,6 +558,16 @@ function ChatPlayground() {
   }
 
   function deleteConversation(id: string) {
+    const conversationToDelete = conversations.find(
+      (conversation) => conversation.id === id
+    )
+    if (!conversationToDelete) return
+
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${conversationToDelete.title}"?`
+    )
+     if (!confirmed) return
+
     const remainingConversations = conversations.filter(
       (conversation) => conversation.id !== id
     )
