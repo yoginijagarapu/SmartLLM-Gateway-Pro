@@ -496,3 +496,66 @@
   color: #94a3b8;
   font-size: 13px;
 }
+
+/* Day 44: Conversation rename styling */
+
+.conversation-rename {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.conversation-rename:hover {
+  background: #1e3a5f;
+  color: #93c5fd;
+}
+
+.conversation-rename-form {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+
+.conversation-rename-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px;
+  color: #f1f5f9;
+  background: #111c2e;
+  border: 1px solid #3b82f6;
+  border-radius: 6px;
+  outline: none;
+  font: inherit;
+}
+
+.conversation-rename-form button {
+  padding: 7px 9px;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  background: #1e293b;
+  color: #e2e8f0;
+  cursor: pointer;
+}
+
+.conversation-rename-form button:first-of-type {
+  background: #1d4ed8;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.conversation-rename-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.conversation-rename-form button:hover:not(:disabled) {
+  filter: brightness(1.15);
+}

@@ -85,6 +85,9 @@ function ChatPlayground() {
   const [conversationSearch, setConversationSearch] = useState('')
   const [editingMessageIndex, setEditingMessageIndex] = useState<number | null>(null)
   const [editedMessage, setEditedMessage] = useState('')
+  const [renamingConversationId, setRenamingConversationId] = useState<string | null>(null)
+  const [renamedConversationTitle, setRenamedConversationTitle] = useState('')
+      function startRenamingConversation(conversation: Conversation) {
 
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     const savedConversations = localStorage.getItem('smartllm_conversations')
@@ -480,6 +483,36 @@ function ChatPlayground() {
     setEditingMessageIndex(null)
     setEditedMessage('')
   }
+    function startRenamingConversation(conversation: Conversation) {
+    setRenamingConversationId(conversation.id)
+    setRenamedConversationTitle(conversation.title)
+  }
+
+  function saveConversationTitle(id: string) {
+    const newTitle = renamedConversationTitle.trim()
+
+    if (!newTitle) return
+
+    setConversations((previous) =>
+      previous.map((conversation) =>
+        conversation.id === id
+          ? {
+              ...conversation,
+              title: newTitle,
+              updatedAt: new Date().toISOString(),
+            }
+          : conversation
+      )
+    )
+
+    setRenamingConversationId(null)
+    setRenamedConversationTitle('')
+  }
+
+  function cancelRenamingConversation() {
+    setRenamingConversationId(null)
+    setRenamedConversationTitle('')
+  }
 
   function deleteConversation(id: string) {
     const remainingConversations = conversations.filter(
@@ -622,13 +655,53 @@ function ChatPlayground() {
                 activeConversationId === conversation.id ? 'active' : ''
               }`}
             >
-              <button
-                className="conversation-select"
-                onClick={() => switchConversation(conversation.id)}
-              >
-                <MessageSquare size={16} />
-                <span>{conversation.title}</span>
-              </button>
+                            {renamingConversationId === conversation.id ? (
+                <div className="conversation-rename-form">
+                  <input
+                    type="text"
+                    value={renamedConversationTitle}
+                    onChange={(e) =>
+                      setRenamedConversationTitle(e.target.value)
+                    }
+                    className="conversation-rename-input"
+                    autoFocus
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => saveConversationTitle(conversation.id)}
+                    disabled={!renamedConversationTitle.trim()}
+                  >
+                    Save
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={cancelRenamingConversation}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <button
+                    className="conversation-select"
+                    onClick={() => switchConversation(conversation.id)}
+                  >
+                    <MessageSquare size={16} />
+                    <span>{conversation.title}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="conversation-rename"
+                    onClick={() => startRenamingConversation(conversation)}
+                    title="Rename conversation"
+                  >
+                    <Pencil size={14} />
+                  </button>
+                </>
+              )}
 
               <button
                 className="conversation-delete"
