@@ -397,3 +397,102 @@
   cursor: not-allowed;
   opacity: 0.6;
 }
+
+
+/* Day 43: Conversation search styling */
+
+.conversation-sidebar {
+  margin-bottom: 20px;
+  padding: 16px;
+  background: #0b1424;
+  border: 1px solid #26364d;
+  border-radius: 10px;
+}
+
+.conversation-sidebar h3 {
+  margin-bottom: 14px;
+  color: #e2e8f0;
+}
+
+.conversation-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 14px;
+  padding: 11px 13px;
+  color: #f1f5f9;
+  background: #111c2e;
+  border: 1px solid #334155;
+  border-radius: 7px;
+  outline: none;
+  font: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.conversation-search-input::placeholder {
+  color: #64748b;
+}
+
+.conversation-search-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.conversation-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 8px;
+  background: #111c2e;
+  border: 1px solid #26364d;
+  border-radius: 7px;
+}
+
+.conversation-item.active {
+  border-color: #3b82f6;
+  background: #172b49;
+}
+
+.conversation-select {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  padding: 5px;
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  text-align: left;
+  cursor: pointer;
+}
+
+.conversation-select span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conversation-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.conversation-delete:hover {
+  background: #451b25;
+  color: #fca5a5;
+}
+
+.no-conversations {
+  padding: 12px 4px;
+  color: #94a3b8;
+  font-size: 13px;
+}

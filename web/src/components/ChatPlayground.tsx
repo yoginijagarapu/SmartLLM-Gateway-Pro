@@ -82,6 +82,7 @@ function ChatPlayground() {
   })
 
   const [message, setMessage] = useState('')
+  const [conversationSearch, setConversationSearch] = useState('')
   const [editingMessageIndex, setEditingMessageIndex] = useState<number | null>(null)
   const [editedMessage, setEditedMessage] = useState('')
 
@@ -502,6 +503,21 @@ function ChatPlayground() {
     }
   }
 
+  // Search conversation titles and message contents.
+  const filteredConversations = conversations.filter((conversation) => {
+    const searchTerm = conversationSearch.trim().toLowerCase()
+
+    if (!searchTerm) return true
+
+    const titleMatches = conversation.title.toLowerCase().includes(searchTerm)
+
+    const messageMatches = conversation.messages.some((item) =>
+      item.content.toLowerCase().includes(searchTerm)
+    )
+
+    return titleMatches || messageMatches
+  })
+
   return (
     <section className="chat-playground">
       <div className="chat-header">
@@ -584,10 +600,22 @@ function ChatPlayground() {
       <div className="conversation-sidebar">
         <h3>Conversations</h3>
 
+        <input
+          type="text"
+          className="conversation-search-input"
+          placeholder="Search conversations..."
+          value={conversationSearch}
+          onChange={(e) => setConversationSearch(e.target.value)}
+        />
+
         {conversations.length === 0 ? (
           <p className="no-conversations">No conversations yet</p>
+        ) : filteredConversations.length === 0 ? (
+          <p className="no-conversations">
+            No matching conversations found
+          </p>
         ) : (
-          conversations.map((conversation) => (
+          filteredConversations.map((conversation) => (
             <div
               key={conversation.id}
               className={`conversation-item ${
@@ -694,7 +722,7 @@ function ChatPlayground() {
                         disabled={loading || !editedMessage.trim()}
                       >
                         <RefreshCw size={14} />
-                        Save & Regenerate
+                        Save &amp; Regenerate
                       </button>
 
                       <button
