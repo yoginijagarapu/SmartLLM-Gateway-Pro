@@ -930,13 +930,19 @@ function ChatPlayground() {
           void sendMessage()
         }}
       >
-        <textarea
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder="Type your message here..."
-          rows={3}
-          disabled={loading}
-        />
+      <textarea
+         value={message}
+         onChange={(e) => setMessage(e.target.value)}
+         onKeyDown={(e) => {
+          if (e.ctrlKey && e.key === 'Enter') {
+            e.preventDefault()
+            void sendMessage()
+          }
+        }}
+        placeholder="Type your message here..."
+        rows={3}
+        disabled={loading}
+      />
 
         <button
           type="submit"
