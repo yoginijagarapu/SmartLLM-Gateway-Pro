@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Pencil,
   Download,
+  X,
 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -943,6 +944,18 @@ function ChatPlayground() {
         rows={3}
         disabled={loading}
       />
+        {message.trim() && (
+          <button
+            type="button"
+            className="chat-clear-input-button"
+            onClick={() => setMessage('')}
+            disabled={loading}
+            title="Clear message input"
+          >
+            <X size={16} />
+            Clear
+          </button>
+        )}
 
         <button
           type="submit"

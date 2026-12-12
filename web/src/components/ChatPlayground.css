@@ -563,3 +563,13 @@
 .conversation-rename-form button:hover:not(:disabled) {
   filter: brightness(1.15);
 }
+
+.chat-input-area .chat-clear-input-button {
+    background: #26364d;
+    color: #e2e8f0;
+    border: 1px solid #475569;
+}
+
+.chat-input-area .chat-clear-input-button:hover:not(:disabled) {
+    background: #334155;
+}
