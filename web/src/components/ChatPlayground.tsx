@@ -87,8 +87,6 @@ function ChatPlayground() {
   const [editedMessage, setEditedMessage] = useState('')
   const [renamingConversationId, setRenamingConversationId] = useState<string | null>(null)
   const [renamedConversationTitle, setRenamedConversationTitle] = useState('')
-      function startRenamingConversation(conversation: Conversation) {
-
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     const savedConversations = localStorage.getItem('smartllm_conversations')
 
