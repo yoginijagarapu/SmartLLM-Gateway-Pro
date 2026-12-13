@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Send,
   MessageSquare,
@@ -84,6 +84,7 @@ function ChatPlayground() {
   })
 
   const [message, setMessage] = useState('')
+  const abortControllerRef = useRef<AbortController | null>(null)
   const [conversationSearch, setConversationSearch] = useState('')
   const [editingMessageIndex, setEditingMessageIndex] = useState<number | null>(null)
   const [editedMessage, setEditedMessage] = useState('')
@@ -224,8 +225,12 @@ function ChatPlayground() {
     setLastResponse(null)
     setLoading(true)
 
+    const controller = new AbortController()
+    abortControllerRef.current = controller
+
     try {
       const response = await fetch('/api/v1/chat/completions', {
+        signal: controller.signal,
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -263,14 +268,27 @@ function ChatPlayground() {
 
       setLastResponse(result)
     } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setError('Generation stopped.')
+        return
+      }
       setError(
         err instanceof Error ? err.message : 'Something went wrong.'
       )
     } finally {
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null
+      }
+
       setLoading(false)
     }
-  }
+    }
 
+    function stopGeneration() {
+      abortControllerRef.current?.abort()
+    }
+
+  function clearChat() {
   function clearChat() {
     setMessages([])
     setMessage('')
@@ -959,6 +977,16 @@ function ChatPlayground() {
           >
             <X size={16} />
             Clear
+          </button>
+        )}
+
+        {loading && abortControllerRef.current && (
+          <button
+            type="button"
+            className="stop-generating-button"
+            onClick={stopGeneration}
+          >
+            Stop Generating
           </button>
         )}
 
