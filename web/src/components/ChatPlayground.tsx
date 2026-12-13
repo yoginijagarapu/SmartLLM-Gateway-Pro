@@ -84,6 +84,7 @@ function ChatPlayground() {
   })
 
   const [message, setMessage] = useState('')
+  const chatMessagesRef = useRef<HTMLDivElement | null>(null)
   const abortControllerRef = useRef<AbortController | null>(null)
   const [conversationSearch, setConversationSearch] = useState('')
   const [editingMessageIndex, setEditingMessageIndex] = useState<number | null>(null)
@@ -182,11 +183,22 @@ function ChatPlayground() {
     )
   }, [messages, activeConversationId])
 
-  useEffect(() => {
+   useEffect(() => {
     localStorage.setItem(
       'smartllm_chat_history',
       JSON.stringify(messages)
     )
+  }, [messages])
+
+   useEffect(() => {
+    const chatContainer = chatMessagesRef.current
+
+    if (chatContainer) {
+      chatContainer.scrollTo({
+        top: chatContainer.scrollHeight,
+        behavior: 'smooth',
+      })
+    }
   }, [messages])
 
   async function sendMessage() {
@@ -288,7 +300,6 @@ function ChatPlayground() {
       abortControllerRef.current?.abort()
     }
 
-  function clearChat() {
   function clearChat() {
     setMessages([])
     setMessage('')
@@ -789,7 +800,7 @@ function ChatPlayground() {
         )}
       </div>
 
-      <div className="chat-messages">
+      <div className="chat-messages" ref={chatMessagesRef}>
         {messages.length === 0 && (
           <div className="chat-empty">
             <MessageSquare size={38} />
