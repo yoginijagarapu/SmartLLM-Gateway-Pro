@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from app.api.routes import router
@@ -5,12 +7,21 @@ from app.api.usage_routes import router as usage_router
 from app.agent.routes import router as agent_router
 from app.evaluation.routes import router as evaluation_router
 from app.dashboard.routes import router as dashboard_router
+from app.monitoring.database import initialize_database
 from app.monitoring.provider_health import provider_health_monitor
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    initialize_database()
+    yield
+
 
 app = FastAPI(
     title="SmartLLM Gateway Pro",
     description="Intelligent Multi-Provider LLM Gateway",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
 
@@ -20,6 +31,7 @@ app.include_router(usage_router)
 app.include_router(agent_router)
 app.include_router(evaluation_router)
 app.include_router(dashboard_router)
+
 
 @app.get("/")
 def home():
@@ -36,7 +48,8 @@ def health_check():
         "status": "healthy",
         "application": "SmartLLM Gateway Pro"
     }
-    
+
+
 @app.get("/health/providers")
 def provider_health_check():
     return {

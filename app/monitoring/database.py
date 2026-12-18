@@ -1,11 +1,18 @@
+import os
 import sqlite3
 from pathlib import Path
 
 
-# Store the database in the project root.
-DATABASE_PATH = (
+# Use a configurable database path.
+DEFAULT_DATABASE_PATH = (
     Path(__file__).resolve().parents[2] / "usage.db"
 )
+
+DATABASE_PATH = Path(
+    os.getenv("DATABASE_PATH", str(DEFAULT_DATABASE_PATH))
+)
+
+DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 
 def get_connection():
@@ -272,4 +279,3 @@ def get_provider_routing_metrics():
 
     finally:
         connection.close()
-  
