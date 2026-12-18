@@ -5,7 +5,7 @@ class Settings(BaseSettings):
 
     APP_NAME: str = "SmartLLM Gateway Pro"
     APP_VERSION: str = "1.0.0"
-    DEBUG: bool = True
+    DEBUG: bool = False
 
     # Groq configuration
     GROQ_API_KEY: str = ""
