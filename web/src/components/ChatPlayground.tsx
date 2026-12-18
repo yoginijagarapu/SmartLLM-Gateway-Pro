@@ -5,7 +5,6 @@ import {
   MessageSquare,
   Loader2,
   Trash2,
-  Plus,
   Copy,
   Check,
   RefreshCw,
@@ -471,30 +470,6 @@ function ChatPlayground() {
     } finally {
       setLoading(false)
     }
-  }
-
-  function startNewChat() {
-    const newId = crypto.randomUUID()
-
-    const newConversation: Conversation = {
-      id: newId,
-      title: 'New Chat',
-      messages: [],
-      updatedAt: new Date().toISOString(),
-    }
-
-    setConversations((previous) => [
-      newConversation,
-      ...previous,
-    ])
-
-    setActiveConversationId(newId)
-    setMessages([])
-    setMessage('')
-    setError('')
-    setLastResponse(null)
-    setEditingMessageIndex(null)
-    setEditedMessage('')
   }
 
   function switchConversation(id: string) {
@@ -991,7 +966,7 @@ function ChatPlayground() {
           </button>
         )}
 
-        {loading && abortControllerRef.current && (
+        {loading && (
           <button
             type="button"
             className="stop-generating-button"

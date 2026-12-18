@@ -11,9 +11,6 @@ import {
   TrendingUp,
   Clock,
   AlertTriangle,
-  LayoutDashboard,
-  MessageSquare,
-  Settings,
 } from 'lucide-react'
 import {
   ResponsiveContainer,
@@ -84,11 +81,6 @@ interface RecentRequest {
   latency_seconds: number
   status: string
   error_message: string | null
-}
-
-interface RecentRequestsData {
-  total_records: number
-  recent_requests: RecentRequest[]
 }
 
 interface ProviderPerformance {
